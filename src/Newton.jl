@@ -21,6 +21,7 @@ include("logging.jl")
 include("NewtonCache.jl")
 include("linsolve.jl")
 include("newtonsolve.jl")
+include("bisection.jl")
 include("ad_solve.jl")
 include("inverse.jl")
 

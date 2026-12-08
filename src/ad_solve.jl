@@ -53,17 +53,23 @@ function ad_newtonsolve(rf, x0, rf_dual_args; kwargs...)
     return _ad_newtonsolve(rf, x0, rf_dual_args...; kwargs...)
 end
 
-function _ad_newtonsolve(rf::F, x0::NonDualInput, rf_dual_args::DualInput...; kwargs...) where F
+function _ad_newtonsolve(
+        rf::F, x0::Union{NonDualInput,Bisection},
+        rf_dual_args::DualInput...; kwargs...) where F
     rf_args = map(extract_from_dual, rf_dual_args)
     rf_singlearg(x) = rf(x, rf_args...)
     x, drdx, converged = newtonsolve(rf_singlearg, x0; kwargs...)
-    drdx_inv = inv(drdx) # Not suitable for mutable functions...
+
+    if x0 isa Bisection && !(converged && isfinite(drdx) && !iszero(drdx))
+        return x, false
+    end
+
+    drdx_inv = inv(drdx)
     xd = get_dual_results(rf, x, rf_dual_args, rf_args, drdx_inv)
-    x_value_and_dual = insert_value(xd, x) # Insert the correct value from `x` into the `xd` 
-    return x_value_and_dual, converged
+    return insert_value(xd, x), converged
 end
 
-function _ad_newtonsolve(rf::F, x0::NonDualInput, rf_args::NonDualInput...; kwargs...) where F
+function _ad_newtonsolve(rf::F, x0::Union{NonDualInput,Bisection}, rf_args::NonDualInput...; kwargs...) where F
     rf_singlearg(x) = rf(x, rf_args...)
     x, _, converged = newtonsolve(rf_singlearg, x0; kwargs...)
     return x, converged
