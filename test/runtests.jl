@@ -17,6 +17,7 @@ if !Newton.LOGGING
     include("test_linsolvers.jl")
     include("test_newtonsolver.jl")
     include("test_ad_in_residual.jl")
+    include("test_bisection.jl")
     include("test_ad_solver.jl")
     include("test_deprecated.jl")
     include("test_logging.jl")

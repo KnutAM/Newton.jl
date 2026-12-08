@@ -39,17 +39,16 @@ function newtonsolve(rf::F, bounds::Bisection;
     isfinite(r_left) && isfinite(r_right) ||
         throw(ArgumentError("Bisection endpoint residuals must be finite"))
 
-    (x, converged) = if abs(r_left) < tol
-        left, true
-    elseif abs(r_right) < tol
-        right, true
+    x = if iszero(r_left)
+        left
+    elseif iszero(r_right)
+        right
     else
         same_sign(r_left, r_right) &&
             throw(ArgumentError("Bisection endpoint residuals must have opposite signs"))
-        midpoint(left, right), false
+        midpoint(left, right)
     end
-    converged && return x, _value_jacobian(rf, x)[2], true
-
+    
     previous_step = right - left
     local drdx
     for i in 1:maxiter

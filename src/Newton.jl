@@ -15,6 +15,7 @@ export getx
 include("compat.jl") # Defines @public
 @public StandardLinsolver, UnsafeFastLinsolver, RecursiveFactorizationLinsolver
 @public NoLogger, StandardLogger, FullLogger
+@public Bisection
 
 include("logging.jl")
 

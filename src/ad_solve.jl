@@ -50,6 +50,8 @@ gives
     
 """
 function ad_newtonsolve(rf, x0, rf_dual_args; kwargs...)
+    isempty(rf_dual_args) && 
+        throw(ArgumentError("`ad_newtonsolve` require non-empty `rf_dual_args`, call `newtonsolve` instead"))
     return _ad_newtonsolve(rf, x0, rf_dual_args...; kwargs...)
 end
 
