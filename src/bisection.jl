@@ -18,18 +18,17 @@ struct Bisection{T<:AbstractFloat}
 end
 
 """
-    newtonsolve(rf, bounds::Bisection; tol=1.e-6, rtol=0, maxiter=100, [logger])
+    newtonsolve(rf, bounds::Bisection; tol=1.e-6, maxiter=100, [logger])
 
 Find a scalar root in `bounds` using Newton steps safeguarded by bisection.
 The endpoint residuals must have opposite signs unless an endpoint is an
 exact root. Both increasing and decreasing crossings are supported. `tol`
-is the absolute residual tolerance. A positive `rtol` also requires a small
-bracket width or estimated Newton correction relative to the root magnitude.
+is the absolute residual tolerance.
 
 Returns `x, drdx, converged`, with `drdx` evaluated at `x`.
 """
 function newtonsolve(rf::F, bounds::Bisection;
-        tol=1.e-6, rtol=0, maxiter=100, logger=default_logger(bounds.left)) where F
+        tol=1.e-6, maxiter=100, logger=default_logger(bounds.left)) where F
     maxiter > 0 || throw(ArgumentError("maxiter must be positive"))
     reset_logger!(logger)
 
@@ -85,7 +84,6 @@ function newtonsolve(rf::F, bounds::Bisection;
     report_logger(logger)
     return x, drdx, false
 end
-
 
 same_sign(a, b) = signbit(a) == signbit(b)
 midpoint(left, right) = left/2 + right/2
