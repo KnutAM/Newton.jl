@@ -32,24 +32,22 @@ function newtonsolve(rf::F, bounds::Bisection;
     maxiter > 0 || throw(ArgumentError("maxiter must be positive"))
     reset_logger!(logger)
 
-    left, right = bounds.left, bounds.right
-    r_left, r_right = rf(left), rf(right)
-    check_no_dual(r_left)
-    check_no_dual(r_right)
-    isfinite(r_left) && isfinite(r_right) ||
-        throw(ArgumentError("Bisection endpoint residuals must be finite"))
+    x_left, x_right = bounds.left, bounds.right
+    r_left, r_right = rf.((x_left, x_right))
+    check_no_dual.((r_left, r_right))
+    all(isfinite, (r_left, r_right)) || throw(ArgumentError("Bisection endpoint residuals must be finite"))
 
     x = if iszero(r_left)
-        left
+        x_left
     elseif iszero(r_right)
-        right
+        x_right
     else
         same_sign(r_left, r_right) &&
             throw(ArgumentError("Bisection endpoint residuals must have opposite signs"))
-        midpoint(left, right)
+        midpoint(x_left, x_right)
     end
     
-    previous_step = right - left
+    previous_step = x_right - x_left
     local drdx
     for i in 1:maxiter
         r, drdx = _value_jacobian(rf, x)
@@ -58,7 +56,9 @@ function newtonsolve(rf::F, bounds::Bisection;
         update_logger!(logger, err, r, x, drdx)
         isfinite(r) || break
 
-        step = isfinite(drdx) && !iszero(drdx) ? r / drdx : oftype(x, Inf)
+        # drdx=Int => step = 0, not valid, so do bisection to progress
+        # drdx=0 => step = ±Inf => bisection will happen anyways
+        step = isfinite(drdx) ? r / drdx : oftype(x, Inf)
 
         if real(err) < tol
             return x, drdx, true
@@ -66,18 +66,18 @@ function newtonsolve(rf::F, bounds::Bisection;
         i == maxiter && break
 
         if same_sign(r, r_left)
-            left = x
+            x_left = x
         else
-            right = x
+            x_right = x
         end
 
-        trial = x - step
-        if !(left < trial < right) || abs(step) > previous_step / 2
-            trial = midpoint(left, right)
+        x_trial = x - step
+        if !(x_left < x_trial < x_right) || abs(step) > previous_step / 2
+            x_trial = midpoint(x_left, x_right)
         end
-        left < trial < right || break
-        previous_step = abs(trial - x)
-        x = trial
+        x_left < x_trial < x_right || break
+        previous_step = abs(x_trial - x)
+        x = x_trial
     end
 
     report_logger(logger)
@@ -85,4 +85,4 @@ function newtonsolve(rf::F, bounds::Bisection;
 end
 
 same_sign(a, b) = signbit(a) == signbit(b)
-midpoint(left, right) = left/2 + right/2
+midpoint(a, b) = a / 2 + b / 2
