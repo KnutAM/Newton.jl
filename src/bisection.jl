@@ -61,13 +61,13 @@ function newtonsolve(rf::F, bounds::Bisection;
         isfinite(r) || break
 
         step = isfinite(drdx) && !iszero(drdx) ? r / drdx : oftype(x, Inf)
-        xtol = rtol * abs(x)
-        if iszero(r) || (err < tol && (iszero(rtol) || min(abs(step), right - left) <= xtol))
+
+        if real(err) < tol
             return x, drdx, true
         end
         i == maxiter && break
 
-        if samesign(r, r_left)
+        if same_sign(r, r_left)
             left = x
         else
             right = x
