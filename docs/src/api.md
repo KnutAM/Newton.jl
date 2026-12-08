@@ -8,6 +8,7 @@ CurrentModule = Newton
 newtonsolve
 NewtonCache
 getx
+Bisection
 ```
 
 ### Logging features
